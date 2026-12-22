@@ -66,3 +66,10 @@ test('helpers', () => {
     assert.deepEqual(pricing(4.2, 2.5), { retail: 10.99, margin: 6.79, marginPercent: 61.8 });
     assert.deepEqual(pricing(null, 2.5), { retail: null, margin: null, marginPercent: null });
 });
+
+test('keyword relevance filters off-topic products', async () => {
+    const { relevance } = await import('../logic.js');
+    assert.equal(relevance('Spine Bending Posture Corrector Belt', 'posture corrector'), 1);
+    assert.equal(relevance('Dark Spot Corrector Cream', 'posture corrector'), 0.5);
+    assert.equal(relevance('Neck Fans Rechargeable', 'neck fan'), 1);
+});

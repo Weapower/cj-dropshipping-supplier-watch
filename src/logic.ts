@@ -163,6 +163,28 @@ export function productUrl(pid: string, name: string): string {
     return `https://cjdropshipping.com/product/${slugify(name)}-p-${pid}.html?token=${CJ_TOKEN}`;
 }
 
+function stem(w: string): string {
+    return w.length > 4 && w.endsWith('s') ? w.slice(0, -1) : w;
+}
+
+/** Meaningful words of a search phrase (lowercase, no filler words). */
+export function keywordWords(text: string): string[] {
+    return text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 2 && !STOP.has(w))
+        .map(stem);
+}
+
+/** Share (0-1) of the phrase's words found in the product name. */
+export function relevance(name: string, phrase: string): number {
+    const words = keywordWords(phrase);
+    if (words.length === 0) return 1;
+    const hay = name.toLowerCase();
+    return words.filter((w) => hay.includes(w)).length / words.length;
+}
+
 const STOP = new Set(['for', 'and', 'with', 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'new', 'hot', 'sale', 'style', 'women', 'men', 'womens', 'mens', 'pcs', 'set', 'pc', 'kids']);
 
 /** Short search phrase from a product name, used to look for similar products. */
@@ -189,10 +211,12 @@ export interface Replacement {
 }
 
 /** Picks the best alternatives: in stock, similar or lower price, most popular first. */
-export function rankReplacements(list: CjListProduct[], exclude: string, currentPrice: number | null, minStock: number, n: number): Replacement[] {
+export function rankReplacements(list: CjListProduct[], exclude: string, currentPrice: number | null, minStock: number, n: number, query = ''): Replacement[] {
     const seen = new Set<string>();
-    return list
-        .filter((p) => p.id && p.id !== exclude && !seen.has(p.id) && seen.add(p.id))
+    const unique = list.filter((p) => p.id && p.id !== exclude && !seen.has(p.id) && seen.add(p.id));
+    // Keep products whose name shares at least half of the search words, if there are any.
+    const relevant = unique.filter((p) => relevance(p.nameEn ?? '', query) >= 0.5);
+    return (relevant.length ? relevant : unique)
         .filter((p) => (toNumber(p.warehouseInventoryNum) ?? minStock) >= Math.max(1, minStock))
         .map((p) => ({ p, price: toNumber(p.nowPrice) ?? toNumber(p.sellPrice) }))
         .sort((a, b) => {

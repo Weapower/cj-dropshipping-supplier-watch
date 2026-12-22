@@ -158,6 +158,7 @@ ${errs}`;
 }
 
 export function renderFindReport(d: { generatedAt: string; country: string; markup: number; keywords: string[]; rows: FindRow[]; showPoweredBy: boolean }): string {
+    const showDelivery = d.rows.some((r) => r.deliveryDays);
     const sections = d.keywords
         .map((k) => {
             const list = d.rows.filter((r) => r.keyword === k);
@@ -168,11 +169,11 @@ export function renderFindReport(d: { generatedAt: string; country: string; mark
   <td class="muted">${r.rank}</td>
   <td><div class="row">${r.image ? `<img class="thumb" style="width:48px;height:48px" src="${href(r.image)}" alt="">` : ''}<div><a href="${href(r.url)}">${esc(r.name)}</a>${r.freeShipping ? ' <span class="pill info">free shipping</span>' : ''}<div class="muted small">${esc(r.category ?? '')}</div></div></div></td>
   <td class="num">${money(r.cost)}</td><td class="num">${money(r.suggestedRetail)}</td><td class="num">${r.marginPercent === null ? '—' : `${r.marginPercent}%`}</td>
-  <td class="num">${num(r.storesSelling)}</td><td class="num">${num(r.stock)}</td><td>${esc(r.deliveryDays ?? '—')}${r.deliveryDays ? ' d' : ''}</td>
+  <td class="num">${num(r.storesSelling)}</td><td class="num">${num(r.stock)}</td>${showDelivery ? `<td>${esc(r.deliveryDays ?? '—')}${r.deliveryDays ? ' d' : ''}</td>` : ''}
 </tr>`,
                 )
                 .join('');
-            return `<h2>"${esc(k)}"</h2><table><thead><tr><th>#</th><th>Product</th><th>Cost</th><th>Sell at</th><th>Margin</th><th>Stores selling</th><th>Stock</th><th>Delivery</th></tr></thead><tbody>${rows}</tbody></table>`;
+            return `<h2>"${esc(k)}"</h2><table><thead><tr><th>#</th><th>Product</th><th>Cost</th><th>Sell at</th><th>Margin</th><th>Stores selling</th><th>Stock</th>${showDelivery ? '<th>Delivery</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>`;
         })
         .join('');
     const body = `

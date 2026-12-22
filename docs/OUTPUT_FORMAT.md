@@ -22,6 +22,7 @@ Example values below are illustrative.
   "keywords": ["posture corrector"],
   "maxResultsPerKeyword": 20,
   "sortBy": "popular",
+  "strictMatch": true,
   "minPrice": 2,
   "maxPrice": 15,
   "markup": 2.5,
@@ -44,7 +45,8 @@ Example values below are illustrative.
 | `monitorId` | string | `default` | Watch: runs with the same name are compared. |
 | `keywords` | string[] | none | Find. |
 | `maxResultsPerKeyword` | integer 1–500 | 20 | Find. |
-| `sortBy` | `popular`, `cheapest`, `newest`, `most-stock` | `popular` | Find. `popular` = most stores selling it. |
+| `sortBy` | `popular`, `cheapest`, `newest`, `most-stock` | `popular` | Find. `popular` = most stores selling it. Results are re-sorted by the Actor. |
+| `strictMatch` | boolean | true | Find: keep only products whose name contains every word of the keyword (simple plurals accepted). |
 | `minPrice`, `maxPrice` | number (USD) | none | Find: cost range. |
 | `markup` | number 1–20 | 2.5 | Find: suggested retail = cost × markup, rounded to .99. |
 

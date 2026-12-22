@@ -1,6 +1,6 @@
 import { Actor, log } from 'apify';
 
-import { CjClient, CjError, getProduct, listMyProducts, searchProducts, type ProductRef, type TokenCache } from './cj.js';
+import { CjClient, CjError, getProduct, listMyProducts, searchProducts, type CjListProduct, type ProductRef, type TokenCache } from './cj.js';
 import { CHARGE_EVENT, CJ_API_BASE, CJ_REGISTER_URL, STATE_STORE_NAME } from './config.js';
 import {
     compare,
@@ -9,6 +9,8 @@ import {
     productUrl,
     rankReplacements,
     refLabel,
+    relevance,
+    toNumber,
     replacementQuery,
     snapshot,
     toFound,
@@ -37,6 +39,7 @@ interface Input {
     minPrice?: number;
     maxPrice?: number;
     sortBy?: 'popular' | 'cheapest' | 'newest' | 'most-stock';
+    strictMatch?: boolean;
     markup?: number;
     showPoweredBy?: boolean;
 }
@@ -107,10 +110,12 @@ if (mode === 'find') {
     const [orderBy, sort] = sortMap[input.sortBy ?? 'popular'];
     const rows: FindRow[] = [];
 
+    const strict = input.strictMatch ?? true;
     for (const keyword of keywords) {
-        let rank = 0;
-        for (let page = 1; rank < maxPer && !stopped; page++) {
-            const size = Math.min(100, maxPer - rank);
+        // 1) Collect candidates from CJ (several pages if the keyword filter removes off-topic products).
+        const candidates = new Map<string, CjListProduct>();
+        let matching = 0;
+        for (let page = 1; page <= 10 && matching < maxPer && !stopped; page++) {
             let res;
             try {
                 res = await searchProducts(cj, {
@@ -121,44 +126,60 @@ if (mode === 'find') {
                     orderBy,
                     sort,
                     page,
-                    size,
+                    size: 100,
                 });
             } catch (err) {
                 log.warning(`Search "${keyword}" failed: ${(err as Error).message}`);
                 break;
             }
-            if (res.products.length === 0) break;
             for (const p of res.products) {
-                if (rank >= maxPer || stopped || !(await chargeOne())) break;
-                rank++;
-                const f = toFound(p);
-                const money = pricing(f.price, markup);
-                const row: FindRow = {
-                    mode: 'find',
-                    keyword,
-                    rank,
-                    productId: f.pid,
-                    name: f.name,
-                    sku: f.sku,
-                    image: f.image,
-                    url: f.url,
-                    cost: f.price,
-                    suggestedRetail: money.retail,
-                    margin: money.margin,
-                    marginPercent: money.marginPercent,
-                    storesSelling: f.storesSelling,
-                    stock: f.stockInCountry,
-                    country,
-                    deliveryDays: f.deliveryDays,
-                    freeShipping: f.freeShipping,
-                    category: p.threeCategoryName ?? p.twoCategoryName ?? null,
-                };
-                rows.push(row);
-                await Actor.pushData(row);
+                if (!p.id || candidates.has(p.id)) continue;
+                if (strict && relevance(p.nameEn ?? '', keyword) < 1) continue;
+                candidates.set(p.id, p);
+                matching++;
             }
-            if (page >= res.totalPages) break;
+            if (res.products.length === 0 || page >= res.totalPages) break;
         }
-        log.info(`"${keyword}": ${rows.filter((r) => r.keyword === keyword).length} product(s)`);
+
+        // 2) Sort ourselves (CJ's own order isn't strict), then keep the best.
+        const num = (v: unknown) => toNumber(v) ?? 0;
+        const price = (p: CjListProduct) => toNumber(p.nowPrice) ?? toNumber(p.sellPrice) ?? Number.MAX_VALUE;
+        const sorted = [...candidates.values()];
+        if (input.sortBy === 'cheapest') sorted.sort((a, b) => price(a) - price(b));
+        else if (input.sortBy === 'most-stock') sorted.sort((a, b) => num(b.warehouseInventoryNum) - num(a.warehouseInventoryNum));
+        else if ((input.sortBy ?? 'popular') === 'popular') sorted.sort((a, b) => num(b.listedNum) - num(a.listedNum));
+
+        // 3) Charge and save one row per product.
+        let rank = 0;
+        for (const p of sorted.slice(0, maxPer)) {
+            if (stopped || !(await chargeOne())) break;
+            rank++;
+            const f = toFound(p);
+            const money = pricing(f.price, markup);
+            const row: FindRow = {
+                mode: 'find',
+                keyword,
+                rank,
+                productId: f.pid,
+                name: f.name,
+                sku: f.sku,
+                image: f.image,
+                url: f.url,
+                cost: f.price,
+                suggestedRetail: money.retail,
+                margin: money.margin,
+                marginPercent: money.marginPercent,
+                storesSelling: f.storesSelling,
+                stock: f.stockInCountry,
+                country,
+                deliveryDays: f.deliveryDays,
+                freeShipping: f.freeShipping,
+                category: p.threeCategoryName ?? p.twoCategoryName ?? null,
+            };
+            rows.push(row);
+            await Actor.pushData(row);
+        }
+        log.info(`"${keyword}": ${rank} product(s)${strict ? ' (names containing every keyword word)' : ''}`);
     }
 
     await store.setValue('REPORT', renderFindReport({ generatedAt, country, markup, keywords, rows, showPoweredBy }), { contentType: 'text/html; charset=utf-8' });
@@ -244,7 +265,7 @@ if (mode === 'find') {
             if (q) {
                 try {
                     const res = await searchProducts(cj, { keyWord: q, countryCode: countryParam, orderBy: 1, sort: 'desc', page: 1, size: 40 });
-                    replacements = rankReplacements(res.products, key, cur?.price ?? prev?.price ?? null, settings.lowStock, Math.max(1, Math.min(input.replacementsPerProblem ?? 3, 10)));
+                    replacements = rankReplacements(res.products, key, cur?.price ?? prev?.price ?? null, settings.lowStock, Math.max(1, Math.min(input.replacementsPerProblem ?? 3, 10)), q);
                 } catch (err) {
                     log.debug(`Replacement search failed for ${key}: ${(err as Error).message}`);
                 }

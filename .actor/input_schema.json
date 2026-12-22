@@ -166,6 +166,12 @@
             "default": "popular",
             "description": "How to rank products. \"Most stores selling it\" shows proven winning products first."
         },
+        "strictMatch": {
+            "title": "Only products matching every word",
+            "type": "boolean",
+            "description": "Keep only products whose name contains all the words of your keyword. CJ's search also returns loosely related products (for example face creams for 'posture corrector'). Turn off for broader results.",
+            "default": true
+        },
         "minPrice": {
             "title": "Min cost (USD)",
             "type": "number",
