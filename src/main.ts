@@ -272,14 +272,17 @@ if (mode === 'find') {
 
         let replacements: Replacement[] = [];
         if (problems.length && (input.findReplacements ?? true) && !stopped) {
-            const q = replacementQuery(cur?.name ?? prev?.name ?? knownNames.get(key)?.name ?? '');
-            if (q) {
+            const fullName = cur?.name ?? prev?.name ?? knownNames.get(key)?.name ?? '';
+            // Try the main words first, then a shorter phrase; stop at the first relevant results.
+            const queries = [...new Set([replacementQuery(fullName, 4), replacementQuery(fullName, 2)])].filter(Boolean);
+            for (const q of queries) {
                 try {
                     const res = await searchProducts(cj, { keyWord: q, countryCode: countryParam, orderBy: 1, sort: 'desc', page: 1, size: 40 });
                     replacements = rankReplacements(res.products, key, cur?.price ?? prev?.price ?? null, settings.lowStock, Math.max(1, Math.min(input.replacementsPerProblem ?? 3, 10)), q);
                 } catch (err) {
                     log.debug(`Replacement search failed for ${key}: ${(err as Error).message}`);
                 }
+                if (replacements.length) break;
             }
         }
 

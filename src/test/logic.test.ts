@@ -84,3 +84,13 @@ test('stock comes from the inventory endpoint, and unknown stock raises no alarm
     assert.equal(unknown.stock, null);
     assert.deepEqual(compare(null, unknown, s).map((c) => c.type), ['new']);
 });
+
+test('unrelated replacements are dropped instead of shown', () => {
+    const list = [
+        { id: 'C1', nameEn: 'Foldable Car Windshield Sun Shade Umbrella', sellPrice: '2.66', listedNum: 900, warehouseInventoryNum: 5000 },
+        { id: 'C2', nameEn: 'No Cover Twist Cup Travel Portable Cup', sellPrice: '6', listedNum: 800, warehouseInventoryNum: 5000 },
+        { id: 'D1', nameEn: 'Foldable Dish Cover Food Protector Mesh', sellPrice: '3', listedNum: 100, warehouseInventoryNum: 300 },
+    ];
+    assert.deepEqual(rankReplacements(list, 'X', 4, 20, 3, 'dish cover').map((r) => r.pid), ['D1']);
+    assert.deepEqual(rankReplacements(list.slice(0, 1), 'X', 4, 20, 3, 'dish cover'), []);
+});

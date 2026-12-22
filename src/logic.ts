@@ -203,6 +203,16 @@ export function relevance(name: string, phrase: string): number {
     return words.filter((w) => hay.includes(w)).length / words.length;
 }
 
+/** Similar enough to replace: all words of a 1-2 word phrase, or at least half (and 2+) of a longer one. */
+export function isSimilar(name: string, phrase: string): boolean {
+    const words = keywordWords(phrase);
+    if (words.length === 0) return true;
+    const hay = name.toLowerCase();
+    const hits = words.filter((w) => hay.includes(w)).length;
+    const needed = words.length <= 2 ? words.length : Math.max(2, Math.ceil(words.length / 2));
+    return hits >= needed;
+}
+
 const STOP = new Set(['for', 'and', 'with', 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'new', 'hot', 'sale', 'style', 'women', 'men', 'womens', 'mens', 'pcs', 'set', 'pc', 'kids']);
 
 /** Short search phrase from a product name, used to look for similar products. */
@@ -232,9 +242,9 @@ export interface Replacement {
 export function rankReplacements(list: CjListProduct[], exclude: string, currentPrice: number | null, minStock: number, n: number, query = ''): Replacement[] {
     const seen = new Set<string>();
     const unique = list.filter((p) => p.id && p.id !== exclude && !seen.has(p.id) && seen.add(p.id));
-    // Keep products whose name shares at least half of the search words, if there are any.
-    const relevant = unique.filter((p) => relevance(p.nameEn ?? '', query) >= 0.5);
-    return (relevant.length ? relevant : unique)
+    // Only products whose name shares at least half of the search words: no match is better than a wrong one.
+    const relevant = query ? unique.filter((p) => isSimilar(p.nameEn ?? '', query)) : unique;
+    return relevant
         .filter((p) => (toNumber(p.warehouseInventoryNum) ?? minStock) >= Math.max(1, minStock))
         .map((p) => ({ p, price: toNumber(p.nowPrice) ?? toNumber(p.sellPrice) }))
         .sort((a, b) => {
