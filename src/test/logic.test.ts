@@ -94,3 +94,14 @@ test('unrelated replacements are dropped instead of shown', () => {
     assert.deepEqual(rankReplacements(list, 'X', 4, 20, 3, 'dish cover').map((r) => r.pid), ['D1']);
     assert.deepEqual(rankReplacements(list.slice(0, 1), 'X', 4, 20, 3, 'dish cover'), []);
 });
+
+test('words match as whole words only', async () => {
+    const { hasWord, isSimilar } = await import('../logic.js');
+    assert.equal(hasWord('Foldable Dishcloth Shelf', 'dish'), false);
+    assert.equal(hasWord('Dish Cover Mesh', 'dish'), true);
+    assert.equal(hasWord('Neck Fans Rechargeable', 'fan'), true);
+    assert.equal(hasWord('Kitchen Dishes Rack', 'dish'), true);
+    assert.equal(isSimilar('Foldable Dishcloth Shelf', 'insulation dish cover foldable'), false);
+    assert.equal(isSimilar('Mini Mops Squeeze Mop', 'clean ultrasonic cleaner portable'), false);
+    assert.equal(isSimilar('Portable Ultrasonic Cleaner Jewelry', 'clean ultrasonic cleaner portable'), true);
+});

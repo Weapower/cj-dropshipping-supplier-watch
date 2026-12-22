@@ -195,20 +195,24 @@ export function keywordWords(text: string): string[] {
         .map(stem);
 }
 
-/** Share (0-1) of the phrase's words found in the product name. */
+/** True when the name contains the word as a whole word (plural "s"/"es" allowed): "dish" matches "dishes", not "dishcloth". */
+export function hasWord(name: string, word: string): boolean {
+    const w = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|[^a-z0-9])${w}(s|es)?([^a-z0-9]|$)`, 'i').test(name);
+}
+
+/** Share (0-1) of the phrase's words found (as whole words) in the product name. */
 export function relevance(name: string, phrase: string): number {
     const words = keywordWords(phrase);
     if (words.length === 0) return 1;
-    const hay = name.toLowerCase();
-    return words.filter((w) => hay.includes(w)).length / words.length;
+    return words.filter((w) => hasWord(name, w)).length / words.length;
 }
 
 /** Similar enough to replace: all words of a 1-2 word phrase, or at least half (and 2+) of a longer one. */
 export function isSimilar(name: string, phrase: string): boolean {
     const words = keywordWords(phrase);
     if (words.length === 0) return true;
-    const hay = name.toLowerCase();
-    const hits = words.filter((w) => hay.includes(w)).length;
+    const hits = words.filter((w) => hasWord(name, w)).length;
     const needed = words.length <= 2 ? words.length : Math.max(2, Math.ceil(words.length / 2));
     return hits >= needed;
 }
