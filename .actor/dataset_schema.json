@@ -1,0 +1,75 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "mode": { "type": "string", "description": "\"watch\" (a product you sell, checked) or \"find\" (a product found for a keyword)" },
+            "productId": { "type": "string", "description": "CJ product ID (pid)" },
+            "sku": { "type": ["string", "null"], "description": "CJ product SKU" },
+            "name": { "type": "string", "description": "Product name" },
+            "image": { "type": ["string", "null"], "description": "Main image URL" },
+            "url": { "type": "string", "description": "CJ product page" },
+            "country": { "type": "string", "description": "Warehouse country used for stock (two-letter code or ANY)" },
+            "status": { "type": "string", "description": "Watch: \"ok\" or \"problem\"" },
+            "problems": { "type": "array", "items": { "type": "string" }, "description": "Watch: removed, not-on-sale, out-of-stock, low-stock, price-increase" },
+            "changes": { "type": "array", "description": "Watch: every change with type, isProblem, message, before, after" },
+            "onSale": { "type": "boolean", "description": "Watch: product is on sale on CJ" },
+            "price": { "type": ["number", "null"], "description": "Watch: current cost in USD (cheapest variant)" },
+            "previousPrice": { "type": ["number", "null"], "description": "Watch: cost at the previous run" },
+            "stock": { "type": ["integer", "null"], "description": "Units in stock in the chosen country" },
+            "previousStock": { "type": ["integer", "null"], "description": "Watch: stock at the previous run" },
+            "variants": { "type": ["integer", "null"], "description": "Watch: number of variants" },
+            "replacements": { "type": "array", "description": "Watch: suggested CJ alternatives {pid, name, sku, price, stockInCountry, storesSelling, deliveryDays, freeShipping, image, url}" },
+            "checkedAt": { "type": "string", "description": "Watch: ISO time of the check" },
+            "keyword": { "type": "string", "description": "Find: keyword searched" },
+            "rank": { "type": "integer", "description": "Find: position for this keyword" },
+            "cost": { "type": ["number", "null"], "description": "Find: cost in USD" },
+            "suggestedRetail": { "type": ["number", "null"], "description": "Find: cost × markup, rounded to .99" },
+            "margin": { "type": ["number", "null"], "description": "Find: suggestedRetail minus cost, USD" },
+            "marginPercent": { "type": ["number", "null"], "description": "Find: margin as % of the selling price" },
+            "storesSelling": { "type": ["integer", "null"], "description": "Find: number of stores that listed it through CJ (popularity)" },
+            "deliveryDays": { "type": ["string", "null"], "description": "Find: CJ delivery estimate in days, e.g. \"3-5\"" },
+            "freeShipping": { "type": "boolean", "description": "Find: CJ free-shipping flag" },
+            "category": { "type": ["string", "null"], "description": "Find: CJ category name" }
+        }
+    },
+    "views": {
+        "watch": {
+            "title": "Watch results",
+            "transformation": { "fields": ["status", "name", "sku", "price", "previousPrice", "stock", "problems", "url"] },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "status": { "label": "Status", "format": "text" },
+                    "name": { "label": "Product", "format": "text" },
+                    "sku": { "label": "SKU", "format": "text" },
+                    "price": { "label": "Cost", "format": "number" },
+                    "previousPrice": { "label": "Was", "format": "number" },
+                    "stock": { "label": "Stock", "format": "number" },
+                    "problems": { "label": "Problems", "format": "array" },
+                    "url": { "label": "CJ page", "format": "link" }
+                }
+            }
+        },
+        "find": {
+            "title": "Found products",
+            "transformation": { "fields": ["keyword", "rank", "image", "name", "cost", "suggestedRetail", "marginPercent", "storesSelling", "stock", "deliveryDays", "url"] },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "keyword": { "label": "Keyword", "format": "text" },
+                    "rank": { "label": "#", "format": "number" },
+                    "image": { "label": "Image", "format": "image" },
+                    "name": { "label": "Product", "format": "text" },
+                    "cost": { "label": "Cost", "format": "number" },
+                    "suggestedRetail": { "label": "Sell at", "format": "number" },
+                    "marginPercent": { "label": "Margin %", "format": "number" },
+                    "storesSelling": { "label": "Stores selling", "format": "number" },
+                    "stock": { "label": "Stock", "format": "number" },
+                    "deliveryDays": { "label": "Delivery (days)", "format": "text" },
+                    "url": { "label": "CJ page", "format": "link" }
+                }
+            }
+        }
+    }
+}

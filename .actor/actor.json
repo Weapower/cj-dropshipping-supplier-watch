@@ -1,0 +1,14 @@
+{
+    "actorSpecification": 1,
+    "name": "cj-dropshipping-supplier-watch",
+    "title": "CJ Dropshipping Supplier Watch: Price, Stock & Product Finder",
+    "description": "Daily watch for your CJdropshipping products: price increases, stock-outs in your warehouse country and removed products, each with 3 replacement suggestions. Plus a winning-product finder with margins. Official CJ API.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "./Dockerfile"
+}

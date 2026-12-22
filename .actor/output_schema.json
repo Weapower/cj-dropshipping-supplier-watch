@@ -1,0 +1,21 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "CJ Dropshipping Supplier Watch output",
+    "properties": {
+        "report": {
+            "type": "string",
+            "title": "HTML report",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/REPORT"
+        },
+        "items": {
+            "type": "string",
+            "title": "Products (checked in Watch mode, found in Find mode)",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Summary: problems, best replacements, totals (JSON)",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+        }
+    }
+}

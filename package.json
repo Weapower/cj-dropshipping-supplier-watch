@@ -1,0 +1,36 @@
+{
+    "name": "cj-dropshipping-supplier-watch",
+    "version": "1.0.0",
+    "description": "Daily price and stock watch for CJdropshipping products, with automatic replacement suggestions, plus a winning-product finder. Uses the official CJ API.",
+    "type": "module",
+    "license": "MIT",
+    "main": "dist/main.js",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "npm run start:dev",
+        "start:prod": "node dist/main.js",
+        "start:dev": "tsx src/main.ts",
+        "build": "tsc",
+        "test": "npm run build && node --test dist/test/*.test.js"
+    },
+    "keywords": [
+        "cjdropshipping",
+        "dropshipping",
+        "price-monitor",
+        "stock-monitor",
+        "shopify",
+        "product-research",
+        "winning-products",
+        "apify"
+    ],
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "tsx": "^4.19.0",
+        "typescript": "^5.6.0"
+    }
+}

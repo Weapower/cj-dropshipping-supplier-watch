@@ -1,0 +1,192 @@
+{
+    "title": "CJ Dropshipping Supplier Watch input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "cjApiKey": {
+            "title": "CJ API key",
+            "type": "string",
+            "description": "Your CJdropshipping API key: log in to CJ, open My CJ > Authorization > API, and copy the API Key. It is stored encrypted and only used to call the official CJ API. No CJ account yet? <a href=\"https://www.cjdropshipping.com/register.html?token=76486d35-0dac-4f85-8ffa-1ee49265885a\" target=\"_blank\">Create one for free</a>.",
+            "editor": "textfield",
+            "isSecret": true
+        },
+        "mode": {
+            "title": "What do you want to do?",
+            "type": "string",
+            "description": "Watch: check your CJ products for price increases, stock-outs and removed products, with replacement suggestions. Find: search CJ for winning products in a niche.",
+            "editor": "select",
+            "enum": [
+                "watch",
+                "find"
+            ],
+            "enumTitles": [
+                "Watch my products (run daily)",
+                "Find winning products"
+            ],
+            "default": "watch"
+        },
+        "watchMyProducts": {
+            "title": "Watch everything in \"My Products\"",
+            "type": "boolean",
+            "description": "Read the product list from My Products in your CJ account automatically.",
+            "default": true,
+            "sectionCaption": "Watch mode"
+        },
+        "products": {
+            "title": "Extra products to watch",
+            "type": "array",
+            "description": "CJ product links, product IDs or SKUs (one per line). Optional if \"My Products\" is on.",
+            "editor": "stringList"
+        },
+        "country": {
+            "title": "Warehouse country",
+            "type": "string",
+            "description": "Stock is checked in this country's CJ warehouses (where your orders ship from). Also used to filter products in Find mode.",
+            "editor": "select",
+            "enum": [
+                "US",
+                "GB",
+                "DE",
+                "FR",
+                "ES",
+                "IT",
+                "PL",
+                "CZ",
+                "NL",
+                "BE",
+                "AU",
+                "CA",
+                "BR",
+                "MX",
+                "TH",
+                "ID",
+                "CN",
+                "ANY"
+            ],
+            "enumTitles": [
+                "United States",
+                "United Kingdom",
+                "Germany",
+                "France",
+                "Spain",
+                "Italy",
+                "Poland",
+                "Czech Republic",
+                "Netherlands",
+                "Belgium",
+                "Australia",
+                "Canada",
+                "Brazil",
+                "Mexico",
+                "Thailand",
+                "Indonesia",
+                "China",
+                "Any warehouse"
+            ],
+            "default": "US"
+        },
+        "priceIncreasePercent": {
+            "title": "Alert when cost rises by (%)",
+            "type": "integer",
+            "description": "A product is flagged when any variant's cost rises by at least this much since the last run.",
+            "default": 5,
+            "minimum": 0,
+            "maximum": 100
+        },
+        "lowStock": {
+            "title": "Low stock alert below",
+            "type": "integer",
+            "description": "Flag a product when fewer units than this remain in the chosen country.",
+            "default": 20,
+            "minimum": 0
+        },
+        "findReplacements": {
+            "title": "Suggest replacements for problem products",
+            "type": "boolean",
+            "description": "Search CJ for similar in-stock products at a similar or lower cost.",
+            "default": true
+        },
+        "replacementsPerProblem": {
+            "title": "Replacements per problem",
+            "type": "integer",
+            "default": 3,
+            "minimum": 1,
+            "maximum": 10
+        },
+        "maxProducts": {
+            "title": "Max products to watch",
+            "type": "integer",
+            "description": "CJ allows about one request per second, so 300 products take roughly 5-6 minutes.",
+            "default": 200,
+            "minimum": 1,
+            "maximum": 2000
+        },
+        "monitorId": {
+            "title": "Watch list name",
+            "type": "string",
+            "description": "Runs with the same name are compared with each other. Use a different name per store.",
+            "editor": "textfield",
+            "default": "default"
+        },
+        "keywords": {
+            "title": "Niches or keywords",
+            "type": "array",
+            "description": "For example \"posture corrector\", \"pet hair remover\", \"led strip\".",
+            "editor": "stringList",
+            "prefill": [
+                "posture corrector"
+            ],
+            "sectionCaption": "Find mode"
+        },
+        "maxResultsPerKeyword": {
+            "title": "Products per keyword",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 500
+        },
+        "sortBy": {
+            "title": "Sort by",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "popular",
+                "cheapest",
+                "newest",
+                "most-stock"
+            ],
+            "enumTitles": [
+                "Most stores selling it (winning products)",
+                "Lowest cost",
+                "Newest",
+                "Most stock"
+            ],
+            "default": "popular"
+        },
+        "minPrice": {
+            "title": "Min cost (USD)",
+            "type": "number",
+            "minimum": 0
+        },
+        "maxPrice": {
+            "title": "Max cost (USD)",
+            "type": "number",
+            "minimum": 0
+        },
+        "markup": {
+            "title": "Price multiplier for suggested retail price",
+            "type": "number",
+            "description": "Suggested selling price = cost \u00d7 this number (2.5 is common in dropshipping).",
+            "default": 2.5,
+            "minimum": 1,
+            "maximum": 20
+        },
+        "showPoweredBy": {
+            "title": "Show 'Generated by' footer in the report",
+            "type": "boolean",
+            "default": true,
+            "sectionCaption": "Report"
+        }
+    },
+    "required": []
+}
