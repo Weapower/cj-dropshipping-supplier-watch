@@ -12,7 +12,7 @@ Example values below are illustrative.
   "mode": "watch",
   "watchMyProducts": true,
   "products": ["https://cjdropshipping.com/product/neck-fan-p-1234567890.html", "CJNF001"],
-  "country": "US",
+  "country": "ANY",
   "priceIncreasePercent": 5,
   "lowStock": 20,
   "findReplacements": true,
@@ -36,7 +36,7 @@ Example values below are illustrative.
 | `mode` | `watch` or `find` | `watch` | Watch your products, or find products for keywords. |
 | `watchMyProducts` | boolean | true | Watch: read products from "My Products" in the CJ account. |
 | `products` | string[] | none | Watch: CJ product links (`…-p-<pid>.html`), product IDs, product SKUs (`CJ…`) or variant SKUs (`CJ…-Black`). |
-| `country` | string | `US` | Warehouse country for stock (`US`, `GB`, `DE`, `FR`, `ES`, `IT`, `PL`, `CZ`, `NL`, `BE`, `AU`, `CA`, `BR`, `MX`, `TH`, `ID`, `CN` or `ANY`). Also filters Find results. |
+| `country` | string | `ANY` | Warehouse country for stock (`US`, `GB`, `DE`, `FR`, `ES`, `IT`, `PL`, `CZ`, `NL`, `BE`, `AU`, `CA`, `BR`, `MX`, `TH`, `ID`, `CN` or `ANY`). Also filters Find results. |
 | `priceIncreasePercent` | integer 0–100 | 5 | Watch: flag cost increases at or above this %. |
 | `lowStock` | integer | 20 | Watch: flag stock below this. Also the minimum stock for replacements. |
 | `findReplacements` | boolean | true | Watch: search replacements for problem products. |

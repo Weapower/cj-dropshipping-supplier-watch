@@ -65,7 +65,7 @@ if (!apiKey) {
     await Actor.exit('Add your CJ API key to start: CJdropshipping > My CJ > Authorization > API. No CJ account yet? Create one for free, the link is in the input description.');
 }
 const mode = input.mode ?? 'watch';
-const country = (input.country ?? 'US').toUpperCase();
+const country = (input.country ?? 'ANY').toUpperCase();
 const countryParam = country === 'ANY' ? undefined : country;
 const markup = Math.min(Math.max(input.markup ?? 2.5, 1), 20);
 const showPoweredBy = input.showPoweredBy ?? true;
@@ -209,6 +209,8 @@ if (mode === 'find') {
     const monitorId = (input.monitorId?.trim() || 'default').replace(/[^a-zA-Z0-9_.-]/g, '-').slice(0, 100);
     const refs = new Map<string, ProductRef>();
     const invalid: string[] = [];
+    /** Names from My Products, used when a product has been removed and CJ no longer returns its details. */
+    const knownNames = new Map<string, { name?: string; sku?: string; image?: string }>();
 
     for (const raw of input.products ?? []) {
         const ref = parseProductRef(raw);
@@ -218,7 +220,10 @@ if (mode === 'find') {
     if (input.watchMyProducts ?? true) {
         try {
             const mine = await listMyProducts(cj, maxProducts);
-            for (const p of mine) refs.set(p.productId, { pid: p.productId });
+            for (const p of mine) {
+                refs.set(p.productId, { pid: p.productId });
+                knownNames.set(p.productId, { name: p.nameEn, sku: p.sku, image: p.bigImage });
+            }
             log.info(`Read ${mine.length} product(s) from "My Products" in your CJ account.`);
         } catch (err) {
             log.warning(`Could not read "My Products": ${(err as Error).message}`);
@@ -267,7 +272,7 @@ if (mode === 'find') {
 
         let replacements: Replacement[] = [];
         if (problems.length && (input.findReplacements ?? true) && !stopped) {
-            const q = replacementQuery(cur?.name ?? prev?.name ?? '');
+            const q = replacementQuery(cur?.name ?? prev?.name ?? knownNames.get(key)?.name ?? '');
             if (q) {
                 try {
                     const res = await searchProducts(cj, { keyWord: q, countryCode: countryParam, orderBy: 1, sort: 'desc', page: 1, size: 40 });
@@ -278,13 +283,14 @@ if (mode === 'find') {
             }
         }
 
-        const name = cur?.name ?? prev?.name ?? label;
+        const known = knownNames.get(key);
+        const name = cur?.name ?? prev?.name ?? known?.name ?? label;
         const row: WatchRow = {
             mode: 'watch',
             productId: key,
-            sku: cur?.sku ?? prev?.sku ?? null,
+            sku: cur?.sku ?? prev?.sku ?? known?.sku ?? null,
             name,
-            image: cur?.image ?? prev?.image ?? null,
+            image: cur?.image ?? prev?.image ?? known?.image ?? null,
             url: productUrl(key, name),
             status: problems.length ? 'problem' : 'ok',
             problems: problems.map((p) => p.type as ProblemType),

@@ -41,9 +41,10 @@
         "country": {
             "title": "Warehouse country",
             "type": "string",
-            "description": "Stock is checked in this country's CJ warehouses (where your orders ship from). Also used to filter products in Find mode.",
+            "description": "Where stock is checked. 'Any warehouse' flags a product only when it is out of stock everywhere (best if you ship from China). Pick a country (for example United States) if your orders ship from that country's CJ warehouses. Also filters Find mode results.",
             "editor": "select",
             "enum": [
+                "ANY",
                 "US",
                 "GB",
                 "DE",
@@ -60,10 +61,10 @@
                 "MX",
                 "TH",
                 "ID",
-                "CN",
-                "ANY"
+                "CN"
             ],
             "enumTitles": [
+                "Any warehouse (recommended if your products ship from China)",
                 "United States",
                 "United Kingdom",
                 "Germany",
@@ -80,10 +81,9 @@
                 "Mexico",
                 "Thailand",
                 "Indonesia",
-                "China",
-                "Any warehouse"
+                "China"
             ],
-            "default": "US"
+            "default": "ANY"
         },
         "priceIncreasePercent": {
             "title": "Alert when cost rises by (%)",

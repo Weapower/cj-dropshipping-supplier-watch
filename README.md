@@ -34,7 +34,7 @@ Type a niche ("posture corrector", "pet hair remover") and get CJ products ranke
 ## How to start
 
 1. **Get your free CJ API key:** log in to CJdropshipping, open **My CJ > Authorization > API** and copy the **API Key**. No CJ account yet? **[Create one for free](https://www.cjdropshipping.com/register.html?token=76486d35-0dac-4f85-8ffa-1ee49265885a)**.
-2. Open [CJ Dropshipping Supplier Watch on Apify](https://apify.com/b.bouhacina/cj-dropshipping-supplier-watch?fpr=i6ouv), paste the key (it's stored encrypted), pick your warehouse country and click **Start**.
+2. Open [CJ Dropshipping Supplier Watch on Apify](https://apify.com/b.bouhacina/cj-dropshipping-supplier-watch?fpr=i6ouv), paste the key (it's stored encrypted), choose your warehouse (**Any warehouse** if your products ship from China, or the country you ship from, like the United States) and click **Start**.
 3. Open the **report** in the Output tab.
 4. Click **Schedule** and run it **every day**. Connect Apify's email or Slack integration to get the summary automatically.
 
