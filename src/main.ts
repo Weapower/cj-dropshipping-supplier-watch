@@ -1,6 +1,6 @@
 import { Actor, log } from 'apify';
 
-import { CjClient, CjError, getProduct, listMyProducts, searchProducts, type CjListProduct, type ProductRef, type TokenCache } from './cj.js';
+import { CjClient, CjError, REMOVED_CODES, getInventory, getProduct, listMyProducts, searchProducts, type CjListProduct, type ProductRef, type TokenCache } from './cj.js';
 import { CHARGE_EVENT, CJ_API_BASE, CJ_REGISTER_URL, STATE_STORE_NAME } from './config.js';
 import {
     compare,
@@ -243,8 +243,14 @@ if (mode === 'find') {
         try {
             const r = await getProduct(cj, ref, countryParam);
             if (r.code === 200 && r.data) {
-                cur = snapshot(r.data, country);
-            } else if (!(r.code === 200 || /not\s*(exist|found)|removed|off.?shelf|下架|不存在/i.test(r.message ?? ''))) {
+                let inventory = null;
+                try {
+                    inventory = await getInventory(cj, r.data.pid);
+                } catch (err) {
+                    log.debug(`Stock request failed for ${r.data.pid}: ${(err as Error).message}`);
+                }
+                cur = snapshot(r.data, country, inventory);
+            } else if (!(r.code === 200 || REMOVED_CODES.includes(r.code) || /not\s*(exist|found)|removed|off.?shelf|下架|不存在/i.test(r.message ?? ''))) {
                 throw new CjError(r.message || `CJ error ${r.code}`, r.code, null);
             }
         } catch (err) {

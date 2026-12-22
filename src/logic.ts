@@ -2,7 +2,7 @@
  * Pure logic: parsing product references, snapshots, change detection and
  * replacement ranking. No network access, so it is unit-testable.
  */
-import type { CjListProduct, CjProductDetail, CjVariant, ProductRef } from './cj.js';
+import type { CjListProduct, CjProductDetail, CjVariant, Inventory, ProductRef } from './cj.js';
 import { CJ_TOKEN } from './config.js';
 
 export type ProblemType = 'removed' | 'not-on-sale' | 'out-of-stock' | 'low-stock' | 'price-increase';
@@ -20,7 +20,8 @@ export interface VariantSnapshot {
     name: string;
     sku: string | null;
     price: number | null;
-    stock: number;
+    /** null = stock could not be read */
+    stock: number | null;
 }
 
 export interface Snapshot {
@@ -30,7 +31,8 @@ export interface Snapshot {
     image: string | null;
     onSale: boolean;
     price: number | null;
-    stock: number;
+    /** null = stock could not be read */
+    stock: number | null;
     variants: Record<string, VariantSnapshot>;
     checkedAt: string;
 }
@@ -66,25 +68,39 @@ export function refLabel(ref: ProductRef): string {
     return 'pid' in ref ? ref.pid : 'productSku' in ref ? ref.productSku : ref.variantSku;
 }
 
-export function variantStock(v: CjVariant, country: string): number {
-    const inv = v.inventories ?? [];
-    const relevant = country === 'ANY' ? inv : inv.filter((i) => (i.countryCode ?? '').toUpperCase() === country);
+const sumFor = (map: Record<string, number>, country: string): number =>
+    country === 'ANY' ? Object.values(map).reduce((a, b) => a + b, 0) : (map[country] ?? 0);
+
+/** Stock of one variant from the details response (older field), or null if absent. */
+export function variantStock(v: CjVariant, country: string): number | null {
+    if (!v.inventories || v.inventories.length === 0) return null;
+    const relevant = country === 'ANY' ? v.inventories : v.inventories.filter((i) => (i.countryCode ?? '').toUpperCase() === country);
     return relevant.reduce((n, i) => n + (toNumber(i.totalInventory) ?? 0), 0);
 }
 
-export function snapshot(d: CjProductDetail, country: string): Snapshot {
+/**
+ * Builds the product state. Stock comes from the inventory endpoint when available
+ * (per variant, else per product), then from the details response; null if neither has it.
+ */
+export function snapshot(d: CjProductDetail, country: string, inventory: Inventory | null = null): Snapshot {
     const variants: Record<string, VariantSnapshot> = {};
     for (const v of d.variants ?? []) {
         if (!v.vid) continue;
+        const fromInventory = inventory?.byVid[v.vid];
         variants[v.vid] = {
             name: v.variantKey || v.variantNameEn || v.variantSku || v.vid,
             sku: v.variantSku ?? null,
             price: toNumber(v.variantSellPrice),
-            stock: variantStock(v, country),
+            stock: fromInventory ? sumFor(fromInventory, country) : variantStock(v, country),
         };
     }
     const prices = Object.values(variants).map((v) => v.price).filter((p): p is number => p !== null);
     const price = prices.length ? Math.min(...prices) : toNumber(d.sellPrice);
+    const variantStocks = Object.values(variants).map((v) => v.stock);
+    let stock: number | null = null;
+    if (variantStocks.length && variantStocks.every((x) => x !== null)) stock = (variantStocks as number[]).reduce((a, b) => a + b, 0);
+    else if (inventory && Object.keys(inventory.byCountry).length) stock = sumFor(inventory.byCountry, country);
+    else if (inventory) stock = 0; // inventory endpoint answered but lists no stock anywhere
     return {
         pid: d.pid,
         name: d.productNameEn ?? d.productSku ?? d.pid,
@@ -92,7 +108,7 @@ export function snapshot(d: CjProductDetail, country: string): Snapshot {
         image: d.bigImage ?? null,
         onSale: d.status === undefined || d.status === null || String(d.status) === '3',
         price,
-        stock: Object.values(variants).reduce((n, v) => n + v.stock, 0),
+        stock,
         variants,
         checkedAt: new Date().toISOString(),
     };
@@ -115,7 +131,9 @@ export function compare(prev: Snapshot | null, cur: Snapshot | null, s: Settings
     if (!prev) changes.push({ type: 'new', isProblem: false, message: 'First check: saved as the reference for future runs.', before: null, after: null });
     if (!cur.onSale) changes.push({ type: 'not-on-sale', isProblem: true, message: 'Product is not on sale on CJ right now.', before: null, after: null });
 
-    if (cur.stock === 0) {
+    if (cur.stock === null) {
+        // Stock couldn't be read this time: say nothing rather than raise a false alarm.
+    } else if (cur.stock === 0) {
         changes.push({ type: 'out-of-stock', isProblem: true, message: `Out of stock in ${where}.`, before: prev?.stock ?? null, after: 0 });
     } else if (cur.stock < s.lowStock) {
         changes.push({ type: 'low-stock', isProblem: true, message: `Low stock: ${cur.stock} left in ${where} (alert below ${s.lowStock}).`, before: prev?.stock ?? null, after: cur.stock });

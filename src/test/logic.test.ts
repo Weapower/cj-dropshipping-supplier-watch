@@ -73,3 +73,14 @@ test('keyword relevance filters off-topic products', async () => {
     assert.equal(relevance('Dark Spot Corrector Cream', 'posture corrector'), 0.5);
     assert.equal(relevance('Neck Fans Rechargeable', 'neck fan'), 1);
 });
+
+test('stock comes from the inventory endpoint, and unknown stock raises no alarm', () => {
+    const noInv: CjProductDetail = { pid: 'X1', productNameEn: 'Spine Posture Corrector', status: '3', variants: [{ vid: 'A', variantSellPrice: 4.56 }, { vid: 'B', variantSellPrice: 4.9 }] };
+    const inv = { byCountry: { US: 443, CN: 9000 }, byVid: { A: { US: 400 }, B: { US: 43, CN: 10 } } };
+    assert.equal(snapshot(noInv, 'US', inv).stock, 443);
+    assert.equal(snapshot(noInv, 'ANY', inv).stock, 453);
+    assert.equal(snapshot(noInv, 'US', { byCountry: { US: 120 }, byVid: {} }).stock, 120);
+    const unknown = snapshot(noInv, 'US', null);
+    assert.equal(unknown.stock, null);
+    assert.deepEqual(compare(null, unknown, s).map((c) => c.type), ['new']);
+});

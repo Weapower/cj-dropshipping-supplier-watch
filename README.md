@@ -74,7 +74,7 @@ The **`SUMMARY`** record lists every problem with its best replacement, which is
 
 ## Speed and limits
 
-- It uses the **official CJ API**, which allows about **one request per second**. Checking 300 products takes about 5–6 minutes, plus one search per problem product.
+- It uses the **official CJ API**, which allows about **one request per second**. Each product needs two requests (details and stock), so 100 products take about 4 minutes and 300 products about 11 minutes, plus one search per problem product.
 - Delivery-time changes aren't tracked yet; delivery days are shown in Find mode and for replacements.
 - Prices are CJ's product cost in USD, before shipping.
 

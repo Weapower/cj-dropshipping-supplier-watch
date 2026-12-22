@@ -219,3 +219,37 @@ export async function listMyProducts(cj: CjClient, maxProducts: number): Promise
     const seen = new Set<string>();
     return out.filter((p) => p.productId && !seen.has(p.productId) && seen.add(p.productId)).slice(0, maxProducts);
 }
+
+/** Stock per country, for the whole product and per variant, from the dedicated inventory endpoint. */
+export interface Inventory {
+    byCountry: Record<string, number>;
+    byVid: Record<string, Record<string, number>>;
+}
+
+export async function getInventory(cj: CjClient, pid: string): Promise<Inventory | null> {
+    const r = await cj.call<{
+        inventories?: { countryCode?: string; totalInventoryNum?: number | string }[];
+        variantInventories?: { vid?: string; inventory?: { countryCode?: string; totalInventory?: number | string }[] }[];
+    }>('GET', '/product/stock/getInventoryByPid', { pid });
+    if (r.code !== 200 || !r.data) return null;
+    const n = (v: unknown) => (typeof v === 'number' ? v : Number(v) || 0);
+    const byCountry: Record<string, number> = {};
+    for (const i of r.data.inventories ?? []) {
+        const c = (i.countryCode ?? '').toUpperCase();
+        if (c) byCountry[c] = (byCountry[c] ?? 0) + n(i.totalInventoryNum);
+    }
+    const byVid: Record<string, Record<string, number>> = {};
+    for (const v of r.data.variantInventories ?? []) {
+        if (!v.vid) continue;
+        const map: Record<string, number> = {};
+        for (const i of v.inventory ?? []) {
+            const c = (i.countryCode ?? '').toUpperCase();
+            if (c) map[c] = (map[c] ?? 0) + n(i.totalInventory);
+        }
+        byVid[v.vid] = map;
+    }
+    return { byCountry, byVid };
+}
+
+/** CJ codes meaning the product no longer exists or was taken off the shelves. */
+export const REMOVED_CODES = [1602001, 1602002];

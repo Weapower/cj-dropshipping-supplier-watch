@@ -125,7 +125,7 @@ export function renderWatchReport(d: {
             return `<article class="card problem"><div class="row">
   ${r.image ? `<img class="thumb" src="${href(r.image)}" alt="">` : '<div class="thumb"></div>'}
   <div><h3><a href="${href(r.url)}">${esc(r.name)}</a></h3>
-  <p class="muted small">SKU ${esc(r.sku ?? '—')} · cost ${money(r.price)}${r.previousPrice !== null && r.previousPrice !== r.price ? ` (was ${money(r.previousPrice)})` : ''} · stock ${num(r.stock)} in ${esc(where(r.country))}</p>
+  <p class="muted small">SKU ${esc(r.sku ?? '—')} · cost ${money(r.price)}${r.previousPrice !== null && r.previousPrice !== r.price ? ` (was ${money(r.previousPrice)})` : ''} · stock ${r.stock === null ? 'unknown' : num(r.stock)} in ${esc(where(r.country))}</p>
   <div>${pills}</div></div></div>
   ${replacementsBlock(r.replacements)}
 </article>`;

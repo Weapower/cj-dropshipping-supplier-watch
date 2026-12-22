@@ -65,13 +65,13 @@ Example values below are illustrative.
 | `changes` | object[] | `{ type, isProblem, message, before, after }`. Besides problems, `type` can be `price-decrease`, `back-in-stock` or `new` (first time this product was checked). |
 | `onSale` | boolean | False when removed or off sale. |
 | `price`, `previousPrice` | number or null | Cost in USD (cheapest variant) now and at the previous run. |
-| `stock`, `previousStock` | integer or null | Units in the chosen country's warehouses (all variants). |
+| `stock`, `previousStock` | integer or null | Units in the chosen country's warehouses (all variants), from CJ's inventory endpoint. `null` when CJ didn't return stock; no stock alert is raised then. |
 | `country` | string | Country used. |
 | `variants` | integer or null | Number of variants. |
 | `replacements` | object[] | `{ pid, name, sku, price, stockInCountry, storesSelling, deliveryDays, freeShipping, image, url }`, best first. Empty when there's no problem. |
 | `checkedAt` | string | ISO 8601. |
 
-Rules: price changes are compared per variant (the largest move is reported); stock-outs, low stock, off-sale and removal are reported even on the first run.
+Rules: removed products are detected from CJ codes `1602001`/`1602002` (or an empty result); price changes are compared per variant (the largest move is reported); stock-outs, low stock, off-sale and removal are reported even on the first run.
 
 ### Find mode: one item per product found
 
