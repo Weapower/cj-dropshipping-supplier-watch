@@ -191,14 +191,14 @@ export function keywordWords(text: string): string[] {
         .toLowerCase()
         .replace(/[^a-z0-9\s]/g, ' ')
         .split(/\s+/)
-        .filter((w) => w.length > 2 && !STOP.has(w))
+        .filter((w) => w.length > 2 && !STOP.has(w) && !/^\d/.test(w))
         .map(stem);
 }
 
 /** True when the name contains the word as a whole word (plural "s"/"es" allowed): "dish" matches "dishes", not "dishcloth". */
 export function hasWord(name: string, word: string): boolean {
     const w = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(^|[^a-z0-9])${w}(s|es)?([^a-z0-9]|$)`, 'i').test(name);
+    return new RegExp(`(^|[^a-z0-9])${w}(s|es|er|ers|ing)?([^a-z0-9]|$)`, 'i').test(name);
 }
 
 /** Share (0-1) of the phrase's words found (as whole words) in the product name. */
@@ -208,16 +208,42 @@ export function relevance(name: string, phrase: string): number {
     return words.filter((w) => hasWord(name, w)).length / words.length;
 }
 
-/** Similar enough to replace: all words of a 1-2 word phrase, or at least half (and 2+) of a longer one. */
-export function isSimilar(name: string, phrase: string): boolean {
-    const words = keywordWords(phrase);
-    if (words.length === 0) return true;
-    const hits = words.filter((w) => hasWord(name, w)).length;
-    const needed = words.length <= 2 ? words.length : Math.max(2, Math.ceil(words.length / 2));
-    return hits >= needed;
+/** Product types too vague to prove two products are alike on their own. */
+const VAGUE_TYPES = new Set(['machine', 'tool', 'device', 'kit', 'accessory', 'accessorie', 'gadget', 'product', 'item', 'light', 'lamp', 'holder', 'organizer', 'box', 'bag', 'case', 'cover', 'stand']);
+
+/** Main product type: the last meaningful word of the title's first part ("...Swivel Chair" -> chair). */
+export function productType(name: string): string | null {
+    const words = keywordWords(name.split(/[,|(]/)[0]);
+    return words.length ? words[words.length - 1] : null;
 }
 
-const STOP = new Set(['for', 'and', 'with', 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'new', 'hot', 'sale', 'style', 'women', 'men', 'womens', 'mens', 'pcs', 'set', 'pc', 'kids']);
+/**
+ * Is a candidate similar enough to replace the original product? Either it shares most of
+ * the original's first 4 meaningful words, or the same specific product type plus one more word.
+ * Tuned on real CJ titles: no match is better than a wrong one.
+ */
+export function isSimilar(candidate: string, original: string): boolean {
+    const all = keywordWords(original);
+    const q = all.slice(0, 4);
+    if (q.length === 0) return true;
+    const hits = q.filter((w) => hasWord(candidate, w)).length;
+    const needed = q.length <= 2 ? q.length : Math.max(2, Math.ceil(q.length * 0.6));
+    if (hits >= needed) return true;
+    const type = productType(original);
+    if (type && !VAGUE_TYPES.has(type) && hasWord(candidate, type)) {
+        return all.slice(0, 6).filter((w) => w !== type && hasWord(candidate, w)).length >= 1;
+    }
+    return false;
+}
+
+const STOP = new Set([
+    'for', 'and', 'with', 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'new', 'hot', 'sale', 'style', 'women', 'men', 'womens', 'mens', 'pcs', 'set', 'pc', 'kids',
+    // Marketing words that appear in thousands of CJ titles and say nothing about the product type.
+    'portable', 'foldable', 'folding', 'intelligent', 'smart', 'creative', 'fashion', 'household', 'home', 'mini', 'simple', 'multifunctional', 'multi',
+    'function', 'travel', 'edition', 'high', 'quality', 'premium', 'upgraded', 'usb', 'electric', 'outdoor', 'indoor', 'japanese', 'nordic', 'european',
+    'retro', 'arrival', 'summer', 'winter', 'cute', 'large', 'small', 'big', 'adjustable', 'wireless', 'rechargeable', 'professional', 'luxury',
+    'personality', 'temperament', 'fashionable', 'unisex', 'universal', 'dust', 'protection', 'proof',
+]);
 
 /** Short search phrase from a product name, used to look for similar products. */
 export function replacementQuery(name: string, maxWords = 4): string {
@@ -225,7 +251,7 @@ export function replacementQuery(name: string, maxWords = 4): string {
         .toLowerCase()
         .replace(/[^a-z0-9\s]/g, ' ')
         .split(/\s+/)
-        .filter((w) => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w));
+        .filter((w) => w.length > 2 && !STOP.has(w) && !/^\d/.test(w));
     return words.slice(0, maxWords).join(' ');
 }
 
@@ -243,11 +269,11 @@ export interface Replacement {
 }
 
 /** Picks the best alternatives: in stock, similar or lower price, most popular first. */
-export function rankReplacements(list: CjListProduct[], exclude: string, currentPrice: number | null, minStock: number, n: number, query = ''): Replacement[] {
+export function rankReplacements(list: CjListProduct[], exclude: string, currentPrice: number | null, minStock: number, n: number, originalName = ''): Replacement[] {
     const seen = new Set<string>();
     const unique = list.filter((p) => p.id && p.id !== exclude && !seen.has(p.id) && seen.add(p.id));
     // Only products whose name shares at least half of the search words: no match is better than a wrong one.
-    const relevant = query ? unique.filter((p) => isSimilar(p.nameEn ?? '', query)) : unique;
+    const relevant = originalName ? unique.filter((p) => isSimilar(p.nameEn ?? '', originalName)) : unique;
     return relevant
         .filter((p) => (toNumber(p.warehouseInventoryNum) ?? minStock) >= Math.max(1, minStock))
         .map((p) => ({ p, price: toNumber(p.nowPrice) ?? toNumber(p.sellPrice) }))

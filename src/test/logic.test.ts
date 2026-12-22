@@ -62,7 +62,7 @@ test('replacements: excludes the product itself, prefers similar price and popul
 });
 
 test('helpers', () => {
-    assert.equal(replacementQuery('2024 New Portable Neck Fan for Women, USB Rechargeable'), 'portable neck fan usb');
+    assert.equal(replacementQuery('2024 New Portable Neck Fan for Women, USB Rechargeable'), 'neck fan');
     assert.deepEqual(pricing(4.2, 2.5), { retail: 10.99, margin: 6.79, marginPercent: 61.8 });
     assert.deepEqual(pricing(null, 2.5), { retail: null, margin: null, marginPercent: null });
 });
@@ -91,8 +91,8 @@ test('unrelated replacements are dropped instead of shown', () => {
         { id: 'C2', nameEn: 'No Cover Twist Cup Travel Portable Cup', sellPrice: '6', listedNum: 800, warehouseInventoryNum: 5000 },
         { id: 'D1', nameEn: 'Foldable Dish Cover Food Protector Mesh', sellPrice: '3', listedNum: 100, warehouseInventoryNum: 300 },
     ];
-    assert.deepEqual(rankReplacements(list, 'X', 4, 20, 3, 'dish cover').map((r) => r.pid), ['D1']);
-    assert.deepEqual(rankReplacements(list.slice(0, 1), 'X', 4, 20, 3, 'dish cover'), []);
+    assert.deepEqual(rankReplacements(list, 'X', 4, 20, 3, 'Dish Cover').map((r) => r.pid), ['D1']);
+    assert.deepEqual(rankReplacements(list.slice(0, 1), 'X', 4, 20, 3, 'Dish Cover'), []);
 });
 
 test('words match as whole words only', async () => {
@@ -101,7 +101,28 @@ test('words match as whole words only', async () => {
     assert.equal(hasWord('Dish Cover Mesh', 'dish'), true);
     assert.equal(hasWord('Neck Fans Rechargeable', 'fan'), true);
     assert.equal(hasWord('Kitchen Dishes Rack', 'dish'), true);
-    assert.equal(isSimilar('Foldable Dishcloth Shelf', 'insulation dish cover foldable'), false);
-    assert.equal(isSimilar('Mini Mops Squeeze Mop', 'clean ultrasonic cleaner portable'), false);
-    assert.equal(isSimilar('Portable Ultrasonic Cleaner Jewelry', 'clean ultrasonic cleaner portable'), true);
+    assert.equal(isSimilar('Foldable Dishcloth Shelf', 'Insulation Dish Cover Foldable'), false);
+    assert.equal(isSimilar('Mini Mops Squeeze Mop', 'Clean Ultrasonic Cleaner Portable'), false);
+    assert.equal(isSimilar('Portable Ultrasonic Cleaner Jewelry', 'Clean Ultrasonic Cleaner Portable'), true);
+});
+
+test('replacement matching on real CJ cases from a live run', async () => {
+    const { isSimilar } = await import('../logic.js');
+    const cases: [string, string, boolean][] = [
+        ['No Cover Twist Cup Travel Portable Cup Double Insulation Tumbler Straw', 'Insulation Dish Cover Foldable Japanese-style Dust And Fly Protection', false],
+        ['Foldable Car Windshield Sun Shade Umbrella UV Protection Heat Insulation Parasol', 'Insulation Dish Cover Foldable Japanese-style Dust And Fly Protection', false],
+        ['Household Food Cover Summer New Arrival Foldable Fly-Proof Dish Cover Dustproof Food Cover', 'Insulation Dish Cover Foldable Japanese-style Dust And Fly Protection', true],
+        ['3D LED Moon Night Light Wireless Magnetic Levitating Floating Ball Lamp', 'LED sensor light bar', false],
+        ['Women Eye Shadow Brush Cleaning Tool Portable Electric Makeup Brush Cleaner Machine', 'Clean Ultrasonic Cleaner Portable 45000Hz High-Frequency Vibration Cleaning Machine', false],
+        ['Mobile Phone Screen Cleaner Artifact Storage Portable Computer Screen Cleaner Set', 'Clean Ultrasonic Cleaner Portable 45000Hz High-Frequency Vibration Cleaning Machine', false],
+        ['Pocket Robot Intelligent Support GPT With Camera', 'Intelligent Pocket Folding KeyboardTravel Edition', false],
+        ['Retro Cross Titanium Steel Necklaces For Men And Women', 'Feather Titanium Steel Retro Bracelet', false],
+        ['470ML Olive Oil Sprayer Dispenser For Cooking BBQ', 'Geek Chef Air Fryer 10QT, Countertop Toaster Oven Combo', false],
+        ['SENBONO Men Smart Watch Round Big Screen Wireless Dial Answer Call Fitness Tracker', 'New K9 Smart Watch 1.39 Round Screen Encoder True Screw Clip', true],
+        ['Computer Chair Home Office Gaming', "Men's Computer Home Comfort Ergonomic Dormitory Gaming Seat Swivel Chair", true],
+        ['Air Fryer Smart Touch Home Electric Fryer', 'Geek Chef Air Fryer 10QT, Countertop Toaster Oven Combo', true],
+        ['Plum Chef Portable Espresso Machine, 15Bar Pump Pressure Wireless Travel Coffee Maker', 'Geek Chef Espresso Machine, 20 Bar Espresso Machine With Milk Frother', true],
+        ['LED Water Ripple Ambient Night Light USB Rotating Projection Crystal Table Lamp', 'Nordic Crystal Lamp USB Table Lamps Bedroom Touch Dimming Atmosphere Diamond Night Light', true],
+    ];
+    for (const [candidate, original, expected] of cases) assert.equal(isSimilar(candidate, original), expected, `${candidate} vs ${original}`);
 });
