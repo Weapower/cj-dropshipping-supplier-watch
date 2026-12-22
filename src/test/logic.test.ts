@@ -123,6 +123,16 @@ test('replacement matching on real CJ cases from a live run', async () => {
         ['Air Fryer Smart Touch Home Electric Fryer', 'Geek Chef Air Fryer 10QT, Countertop Toaster Oven Combo', true],
         ['Plum Chef Portable Espresso Machine, 15Bar Pump Pressure Wireless Travel Coffee Maker', 'Geek Chef Espresso Machine, 20 Bar Espresso Machine With Milk Frother', true],
         ['LED Water Ripple Ambient Night Light USB Rotating Projection Crystal Table Lamp', 'Nordic Crystal Lamp USB Table Lamps Bedroom Touch Dimming Atmosphere Diamond Night Light', true],
+        // Second live run (build with update 6)
+        ['Mini Mops Floor Cleaning Sponge Squeeze Mop Household Cleaning Tools Home Car Portable Wiper Glass Screen Desk Cleaner Mop', 'Clean Ultrasonic Cleaner Portable 45000Hz High-Frequency Vibration Cleaning Machine Jewelry Glasses Watch Cleaning', false],
+        ['Women Eye Shadow Brush Cleaning Tool Portable Electric Makeup Brush Cleaner Machine With USB Charging Automatic Cosmetic Brush', 'Clean Ultrasonic Cleaner Portable 45000Hz High-Frequency Vibration Cleaning Machine Jewelry Glasses Watch Cleaning', false],
+        ['Ultrasonic Cleaning Machine High Frequency Vibration Jewelry Cleaner', 'Clean Ultrasonic Cleaner Portable 45000Hz High-Frequency Vibration Cleaning Machine Jewelry Glasses Watch Cleaning', true],
+        ['470ML Olive Oil Sprayer Dispenser For Cooking BBQ 2 In 1 Glass Oil Vinegar Soy Sauce Spray Kitchen Oil Bottle For Air Fryer', 'Geek Chef Air Fryer 10QT, Countertop Toaster Oven, 4 Slice Toaster Air Fryer Oven Warm, Broil, Toast, Bake', false],
+        ['New Intelligent G Shaped LED Lamp Bluetooth Speake Wireless Charger Atmosphere Lamp App Control For Bedroom Home Decor', 'Nordic Crystal Lamp USB Table Lamps Bedroom Touch Dimming Atmosphere Diamond Night Light Rose Projector Lamp Decor', false],
+        ['Pull Out Spice Rack Organizer For Cabinet, 2 Tier Slide Out Spice Rack Organizer, Heavy Duty Metal', 'Metal Arched Kitchen Pantry Cabinet,Arched Storage Cabinet,Arch Bookcase With Doors&Adjustable Shelves&Handles', false],
+        ['4Tier Wire Shelving Rack Metal Storage Shelf Unit For Laundry Bathroom Kitchen Pantry Closet', 'Metal Arched Kitchen Pantry Cabinet,Arched Storage Cabinet,Arch Bookcase With Doors&Adjustable Shelves&Handles', false],
+        ['Diamond inlaid zircon titanium steel bracelet', 'Feather Titanium Steel Retro Bracelet', true],
+        ['Simple Office Chair Computer Chair Home Study Chair', "Men's Computer Home Comfort Ergonomic Dormitory Gaming Seat Swivel Chair", true],
     ];
     for (const [candidate, original, expected] of cases) assert.equal(isSimilar(candidate, original), expected, `${candidate} vs ${original}`);
 });

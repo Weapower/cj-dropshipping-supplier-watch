@@ -182,7 +182,11 @@ export function productUrl(pid: string, name: string): string {
 }
 
 function stem(w: string): string {
-    return w.length > 4 && w.endsWith('s') ? w.slice(0, -1) : w;
+    let r = w.length > 4 && w.endsWith('s') ? w.slice(0, -1) : w;
+    // cleaner / cleaning -> clean, so one idea is not counted twice. hasWord adds the endings back.
+    const m = r.match(/^(.{4,})(ing|er)$/);
+    if (m) r = m[1];
+    return r;
 }
 
 /** Meaningful words of a search phrase (lowercase, no filler words). */
@@ -223,15 +227,18 @@ export function productType(name: string): string | null {
  * Tuned on real CJ titles: no match is better than a wrong one.
  */
 export function isSimilar(candidate: string, original: string): boolean {
-    const all = keywordWords(original);
+    // "Oil Sprayer ... For Air Fryer" is an accessory, not an air fryer: only the part before "for" counts.
+    const before = candidate.split(/\s+for\s+/i)[0];
+    const cand = before.trim().split(/\s+/).length >= 2 ? before : candidate;
+    const all = [...new Set(keywordWords(original))];
     const q = all.slice(0, 4);
     if (q.length === 0) return true;
-    const hits = q.filter((w) => hasWord(candidate, w)).length;
+    const hits = q.filter((w) => hasWord(cand, w)).length;
     const needed = q.length <= 2 ? q.length : Math.max(2, Math.ceil(q.length * 0.6));
     if (hits >= needed) return true;
     const type = productType(original);
-    if (type && !VAGUE_TYPES.has(type) && hasWord(candidate, type)) {
-        return all.slice(0, 6).filter((w) => w !== type && hasWord(candidate, w)).length >= 1;
+    if (type && !VAGUE_TYPES.has(type) && hasWord(cand, type)) {
+        return all.slice(0, 8).filter((w) => w !== type && !VAGUE_TYPES.has(w) && hasWord(cand, w)).length >= 1;
     }
     return false;
 }
@@ -242,7 +249,7 @@ const STOP = new Set([
     'portable', 'foldable', 'folding', 'intelligent', 'smart', 'creative', 'fashion', 'household', 'home', 'mini', 'simple', 'multifunctional', 'multi',
     'function', 'travel', 'edition', 'high', 'quality', 'premium', 'upgraded', 'usb', 'electric', 'outdoor', 'indoor', 'japanese', 'nordic', 'european',
     'retro', 'arrival', 'summer', 'winter', 'cute', 'large', 'small', 'big', 'adjustable', 'wireless', 'rechargeable', 'professional', 'luxury',
-    'personality', 'temperament', 'fashionable', 'unisex', 'universal', 'dust', 'protection', 'proof',
+    'personality', 'temperament', 'fashionable', 'unisex', 'universal', 'dust', 'protection', 'proof', 'decor', 'gift', 'gifts',
 ]);
 
 /** Short search phrase from a product name, used to look for similar products. */
