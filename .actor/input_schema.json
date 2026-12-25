@@ -6,7 +6,7 @@
         "cjApiKey": {
             "title": "CJ API key",
             "type": "string",
-            "description": "Your CJdropshipping API key: log in to CJ, open My CJ > Authorization > API, and copy the API Key. It is stored encrypted and only used to call the official CJ API. No CJ account yet? <a href=\"https://www.cjdropshipping.com/register.html?token=76486d35-0dac-4f85-8ffa-1ee49265885a\" target=\"_blank\">Create one for free</a>.",
+            "description": "Your CJdropshipping API key: log in to CJ, open My CJ > Authorization > API, and copy the API Key. It is stored encrypted and only used to call the official CJ API. No CJ account yet? <a href=\"https://www.cjdropshipping.com/register.html\" target=\"_blank\">Create one for free</a>.",
             "editor": "textfield",
             "isSecret": true
         },

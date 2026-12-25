@@ -1,7 +1,8 @@
-/** Referral token for CJdropshipping's affiliate program. */
-export const CJ_TOKEN = process.env.CJ_AFFILIATE_TOKEN ?? '76486d35-0dac-4f85-8ffa-1ee49265885a';
-export const CJ_REGISTER_URL = `https://www.cjdropshipping.com/register.html?token=${CJ_TOKEN}`;
-export const CJ_HOME_URL = `https://www.cjdropshipping.com/?token=${CJ_TOKEN}`;
+/**
+ * Plain CJ sign-up link, shown only where a user needs a CJ account to use the Actor.
+ * No affiliate token: Apify Store Publishing Terms 2.2.4.2(i) forbid promoting outside products or services.
+ */
+export const CJ_REGISTER_URL = 'https://www.cjdropshipping.com/register.html';
 
 /** Apify Store page (with Apify affiliate code) and GitHub repo, shown in the report footer. */
 export const PROMO_URL = process.env.PROMO_URL ?? 'https://apify.com/b.bouhacina/cj-dropshipping-supplier-watch?fpr=i6ouv';

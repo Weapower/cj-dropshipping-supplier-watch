@@ -3,7 +3,6 @@
  * replacement ranking. No network access, so it is unit-testable.
  */
 import type { CjListProduct, CjProductDetail, CjVariant, Inventory, ProductRef } from './cj.js';
-import { CJ_TOKEN } from './config.js';
 
 export type ProblemType = 'removed' | 'not-on-sale' | 'out-of-stock' | 'low-stock' | 'price-increase';
 export type InfoType = 'price-decrease' | 'back-in-stock' | 'new';
@@ -178,7 +177,7 @@ export function slugify(name: string): string {
 
 /** Public CJ product page, with the referral token so new visitors who sign up are credited. */
 export function productUrl(pid: string, name: string): string {
-    return `https://cjdropshipping.com/product/${slugify(name)}-p-${pid}.html?token=${CJ_TOKEN}`;
+    return `https://cjdropshipping.com/product/${slugify(name)}-p-${pid}.html`;
 }
 
 function stem(w: string): string {

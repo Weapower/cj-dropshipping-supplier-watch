@@ -58,7 +58,7 @@ test('replacements: excludes the product itself, prefers similar price and popul
         { id: 'D', nameEn: 'cheap less popular', sellPrice: '10.50', listedNum: 50, warehouseInventoryNum: 100 },
     ];
     assert.deepEqual(rankReplacements(list, 'PID-1234567890', 10, 20, 3).map((r) => r.pid), ['B', 'D', 'A']);
-    assert.match(rankReplacements(list, 'PID-1234567890', 10, 20, 1)[0].url, /^https:\/\/cjdropshipping\.com\/product\/.+-p-B\.html\?token=/);
+    assert.match(rankReplacements(list, 'PID-1234567890', 10, 20, 1)[0].url, /^https:\/\/cjdropshipping\.com\/product\/.+-p-B\.html$/);
 });
 
 test('helpers', () => {
