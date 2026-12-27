@@ -44,6 +44,26 @@ The first run saves your current prices. Price changes are reported from the sec
 
 Each run produces a clear HTML report: products that need attention first, each with the reason ("Price up 12%: $8.00 → $8.96", "Out of stock in US warehouses") and its replacement suggestions, then everything that's fine.
 
+## Use it from Claude, ChatGPT or Cursor (MCP)
+
+You can run this Actor straight from your AI assistant through the official [Apify MCP server](https://mcp.apify.com/). The assistant starts the run, waits for it and reads the results for you.
+
+1. No Apify account yet? [Create one for free](https://apify.com/?fpr=i6ouv) first.
+2. Add this MCP server URL to your assistant (Claude: *Customize → Connectors → Add custom connector*; ChatGPT, Cursor and others: see the [setup page](https://mcp.apify.com/?tools=actors,docs,b.bouhacina/cj-dropshipping-supplier-watch)):
+
+   ```text
+   https://mcp.apify.com/?tools=actors,docs,b.bouhacina/cj-dropshipping-supplier-watch
+   ```
+
+3. Sign in with your Apify account when asked, then just ask, for example:
+
+- *"Find winning CJ products for 'posture corrector' with cost, margin and number of stores selling"*
+- *"Check my CJdropshipping products for price rises and stockouts and suggest replacements"*
+
+Both modes need your CJ API key in the input, so the assistant will ask you for it. Only share it with an assistant you trust, and remember you can generate a new key in CJ at any time.
+
+Runs use your own Apify account and are billed like any other run of this Actor.
+
 ## Output format (for developers and AI agents)
 
 Watch mode: one dataset item per product checked:
